@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- Viewport meta tag ensures responsive scaling across mobile, tablet, and desktop devices -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us</title>
+    <style>
+        /* Base page styling using clean sans-serif typography to match the reference layout */
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #ffffff;
+            margin: 20px;
+            color: #000000;
+        }
+
+        /* Main form container styled with subtle background and border matching the visual figure */
+        .contact-form-container {
+            max-width: 520px;
+            background-color: #f7f7f7;
+            border: 1px solid #dcdcdc;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .contact-form-container h1 {
+            font-size: 24px;
+            margin-top: 0;
+            margin-bottom: 18px;
+            font-weight: bold;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label.field-label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        /* Full-width responsive inputs and textarea */
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group input[type="tel"],
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 7px 8px;
+            border: 1px solid #a9a9a9;
+            border-radius: 2px;
+            font-size: 14px;
+            font-family: inherit;
+            box-sizing: border-box;
+            background-color: #ffffff;
+        }
+
+        .form-group textarea {
+            height: 85px;
+            resize: vertical;
+        }
+
+        /* Horizontal alignment for radio button options */
+        .radio-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .radio-group label {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        /* Action button container */
+        .button-group {
+            margin-top: 16px;
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 5px 12px;
+            font-size: 13px;
+            background-color: #efefef;
+            border: 1px solid #767676;
+            border-radius: 2px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #e2e2e2;
+        }
+
+        /* Client-side validation error message styling */
+        .error-message {
+            color: #b00020;
+            font-size: 12px;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .input-invalid {
+            border-color: #b00020 !important;
+            background-color: #fff8f8 !important;
+        }
+
+        /* GET Preview Box styling */
+        .preview-container {
+            max-width: 520px;
+            margin-top: 20px;
+            padding: 16px 20px;
+            background-color: #eef6fc;
+            border: 1px solid #90caf9;
+            border-radius: 3px;
+            display: none;
+            box-sizing: border-box;
+        }
+
+        .preview-container h2 {
+            margin-top: 0;
+            font-size: 18px;
+            color: #0d47a1;
+        }
+
+        .preview-container p {
+            margin: 6px 0;
+            font-size: 14px;
+        }
+
+        /* Confirmation banner for POST submission */
+        .post-confirmation {
+            max-width: 520px;
+            margin-top: 20px;
+            padding: 14px 18px;
+            background-color: #e8f5e9;
+            border: 1px solid #81c784;
+            color: #1b5e20;
+            font-size: 14px;
+            display: none;
+            box-sizing: border-box;
+        }
+
+        /* Responsive media query for small mobile screens */
+        @media (max-width: 480px) {
+            body {
+                margin: 10px;
+            }
+            .radio-group {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="contact-form-container">
+        <h1>Contact Us</h1>
+
+        <!-- 
+            Form configured with method="POST" as the default submission mechanism for sensitive user data.
+            The 'novalidate' attribute delegates validation feedback to our custom script while preserving
+            semantic HTML5 validation attributes (required, type="email", pattern) for accessibility.
+        -->
+        <form id="companyContactForm" action="https://httpbin.org/post" method="POST" novalidate>
+            
+            <!-- Name Field -->
+            <div class="form-group">
+                <label class="field-label" for="userName">Name:</label>
+                <input type="text" id="userName" name="userName" required>
+                <div class="error-message" id="nameError">Please enter your full name.</div>
+            </div>
+
+            <!-- Email Field -->
+            <div class="form-group">
+                <label class="field-label" for="userEmail">Email:</label>
+                <input type="email" id="userEmail" name="userEmail" required>
+                <div class="error-message" id="emailError">Please enter a valid email address (e.g., user@example.com).</div>
+            </div>
+
+            <!-- Phone Number Field (Strictly 10 digits) -->
+            <div class="form-group">
+                <label class="field-label" for="userPhone">Phone Number:</label>
+                <input type="tel" id="userPhone" name="userPhone" pattern="\d{10}" maxlength="10" required>
+                <div class="error-message" id="phoneError">Please enter a valid 10-digit phone number (numbers only).</div>
+            </div>
+
+            <!-- Message Textarea -->
+            <div class="form-group">
+                <label class="field-label" for="userMessage">Message:</label>
+                <textarea id="userMessage" name="userMessage" required></textarea>
+                <div class="error-message" id="messageError">Please enter your message before proceeding.</div>
+            </div>
+
+            <!-- Radio Buttons for Preferred Contact Method -->
+            <div class="form-group">
+                <label class="field-label">Preferred Contact Method:</label>
+                <div class="radio-group" id="contactMethodGroup">
+                    <label><input type="radio" name="contactMethod" value="Email" required> Email</label>
+                    <label><input type="radio" name="contactMethod" value="Phone"> Phone</label>
+                    <label><input type="radio" name="contactMethod" value="Both"> Both</label>
+                </div>
+                <div class="error-message" id="contactMethodError">Please select a preferred contact method.</div>
+            </div>
+
+            <!-- Dropdown Menu for Inquiry Type -->
+            <div class="form-group">
+                <label class="field-label" for="inquiryType">Inquiry Type:</label>
+                <select id="inquiryType" name="inquiryType" required>
+                    <option value="" disabled selected>Select an option</option>
+                    <option value="General Inquiry">General Inquiry</option>
+                    <option value="Support Request">Support Request</option>
+                    <option value="Feedback">Feedback</option>
+                </select>
+                <div class="error-message" id="inquiryTypeError">Please choose an inquiry type from the dropdown menu.</div>
+            </div>
+
+            <!-- Submit (POST) and Preview (GET) Buttons -->
+            <div class="button-group">
+                <!-- Standard Submit button uses the form's default POST method -->
+                <button type="submit" id="submitPostBtn">Submit</button>
+
+                <!-- Preview button overrides formmethod to GET and reloads the same page with query parameters -->
+                <button type="submit" id="previewGetBtn" formmethod="GET" formaction="">Preview (GET)</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Container populated dynamically when GET URL parameters are detected on the same page -->
+    <div class="preview-container" id="getPreviewBox">
+        <h2>Form Data Preview (Submitted via GET Method)</h2>
+        <p><strong>Name:</strong> <span id="previewName"></span></p>
+        <p><strong>Email:</strong> <span id="previewEmail"></span></p>
+        <p><strong>Phone Number:</strong> <span id="previewPhone"></span></p>
+        <p><strong>Message:</strong> <span id="previewMessage"></span></p>
+        <p><strong>Preferred Contact Method:</strong> <span id="previewContactMethod"></span></p>
+        <p><strong>Inquiry Type:</strong> <span id="previewInquiryType"></span></p>
+    </div>
+
+    <!-- Confirmation message displayed for local demonstration if no backend server is running -->
+    <div class="post-confirmation" id="postSuccessBox">
+        <strong>Success!</strong> Form validation passed and data is ready for secure transmission via the <strong>POST</strong> method.
+    </div>
+
+    <script>
+        // Retrieve DOM references using descriptive identifiers
+        const contactForm = document.getElementById('companyContactForm');
+        const userNameInput = document.getElementById('userName');
+        const userEmailInput = document.getElementById('userEmail');
+        const userPhoneInput = document.getElementById('userPhone');
+        const userMessageInput = document.getElementById('userMessage');
+        const inquiryTypeSelect = document.getElementById('inquiryType');
+
+        /**
+         * Displays or clears validation error messages for a specific form field.
+         * Purpose: Gives immediate, accessible visual cues so users can fix invalid entries.
+         */
+        function toggleFieldError(inputElement, errorElementId, isValid) {
+            const errorElement = document.getElementById(errorElementId);
+            if (!isValid) {
+                errorElement.style.display = 'block';
+                if (inputElement) inputElement.classList.add('input-invalid');
+            } else {
+                errorElement.style.display = 'none';
+                if (inputElement) inputElement.classList.remove('input-invalid');
+            }
+        }
+
+        /**
+         * Validates all required form fields before either GET preview or POST submission.
+         * Purpose: Prevents incomplete or improperly formatted data from leaving the browser.
+         */
+        function validateContactForm() {
+            let isFormValid = true;
+
+            // 1. Validate Name is not empty
+            const isNameValid = userNameInput.value.trim().length > 0;
+            toggleFieldError(userNameInput, 'nameError', isNameValid);
+            if (!isNameValid) isFormValid = false;
+
+            // 2. Validate Email format using standard RFC-inspired regular expression
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            const isEmailValid = emailPattern.test(userEmailInput.value.trim());
+            toggleFieldError(userEmailInput, 'emailError', isEmailValid);
+            if (!isEmailValid) isFormValid = false;
+
+            // 3. Validate Phone Number contains strictly 10 digits
+            const phonePattern = /^\d{10}$/;
+            const isPhoneValid = phonePattern.test(userPhoneInput.value.trim());
+            toggleFieldError(userPhoneInput, 'phoneError', isPhoneValid);
+            if (!isPhoneValid) isFormValid = false;
+
+            // 4. Validate Message textarea is filled in
+            const isMessageValid = userMessageInput.value.trim().length > 0;
+            toggleFieldError(userMessageInput, 'messageError', isMessageValid);
+            if (!isMessageValid) isFormValid = false;
+
+            // 5. Validate a Preferred Contact Method radio button is selected
+            const selectedContactMethod = document.querySelector('input[name="contactMethod"]:checked');
+            const isContactMethodValid = selectedContactMethod !== null;
+            toggleFieldError(null, 'contactMethodError', isContactMethodValid);
+            if (!isContactMethodValid) isFormValid = false;
+
+            // 6. Validate an Inquiry Type dropdown option is chosen
+            const isInquiryValid = inquiryTypeSelect.value.trim() !== '';
+            toggleFieldError(inquiryTypeSelect, 'inquiryTypeError', isInquiryValid);
+            if (!isInquiryValid) isFormValid = false;
+
+            return isFormValid;
+        }
+
+        // Intercept form submission to run client-side validation for both Submit (POST) and Preview (GET)
+        contactForm.addEventListener('submit', function(event) {
+            if (!validateContactForm()) {
+                // Halt submission if any validation rule fails
+                event.preventDefault();
+            }
+        });
+
+        /**
+         * Parses URL query parameters upon page load to render the GET preview section.
+         * Purpose: Demonstrates how GET appends form data to the URL so users can review
+         * their input on the same page prior to executing a final POST submission.
+         */
+        window.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+
+            if (urlParams.has('userName') && urlParams.get('userName').trim() !== '') {
+                const nameVal = urlParams.get('userName');
+                const emailVal = urlParams.get('userEmail') || '';
+                const phoneVal = urlParams.get('userPhone') || '';
+                const messageVal = urlParams.get('userMessage') || '';
+                const contactMethodVal = urlParams.get('contactMethod') || '';
+                const inquiryTypeVal = urlParams.get('inquiryType') || '';
+
+                // Populate the on-page preview box
+                document.getElementById('previewName').textContent = nameVal;
+                document.getElementById('previewEmail').textContent = emailVal;
+                document.getElementById('previewPhone').textContent = phoneVal;
+                document.getElementById('previewMessage').textContent = messageVal;
+                document.getElementById('previewContactMethod').textContent = contactMethodVal;
+                document.getElementById('previewInquiryType').textContent = inquiryTypeVal;
+                document.getElementById('getPreviewBox').style.display = 'block';
+
+                // Repopulate form fields so the user can proceed directly to POST submission
+                userNameInput.value = nameVal;
+                userEmailInput.value = emailVal;
+                userPhoneInput.value = phoneVal;
+                userMessageInput.value = messageVal;
+                inquiryTypeSelect.value = inquiryTypeVal;
+
+                if (contactMethodVal) {
+                    const radioToSelect = document.querySelector(`input[name="contactMethod"][value="${contactMethodVal}"]`);
+                    if (radioToSelect) radioToSelect.checked = true;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
