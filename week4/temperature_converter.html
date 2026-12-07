@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temperature Converter</title>
+    <style>
+        /* Styling to match the clean, centered card layout shown in the assignment prompt */
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .converter-card {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 420px;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 24px;
+            color: #111827;
+            margin-top: 0;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 12px;
+            font-size: 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            box-sizing: border-box;
+            color: #374151;
+            background-color: #ffffff;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            color: #ffffff;
+            background-color: #007bff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .result-display {
+            margin-top: 22px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #1f2937;
+            min-height: 22px;
+        }
+
+        .error-message {
+            color: #dc2626;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="converter-card">
+        <h1>Temperature Converter</h1>
+
+        <!-- Element 1: Input field for temperature and drop-down menu for conversion direction -->
+        <div class="form-group">
+            <input type="text" id="temperatureInput" placeholder="Enter temperature (e.g., 36)" aria-label="Temperature value">
+        </div>
+
+        <div class="form-group">
+            <select id="conversionType" aria-label="Conversion direction">
+                <option value="CtoF">Celsius to Fahrenheit</option>
+                <option value="FtoC">Fahrenheit to Celsius</option>
+            </select>
+        </div>
+
+        <!-- Element 2: 'Convert' button to trigger real-time calculation -->
+        <div class="form-group">
+            <button type="button" id="convertButton">Convert</button>
+        </div>
+
+        <!-- Element 3: Display area for converted output and validation error messages -->
+        <div id="resultDisplay" class="result-display" aria-live="polite"></div>
+    </main>
+
+    <script>
+        // Purpose: Convert a numeric Celsius value into Fahrenheit using F = (9/5) * C + 32
+        function convertCelsiusToFahrenheit(celsiusValue) {
+            return (9 / 5) * celsiusValue + 32;
+        }
+
+        // Purpose: Convert a numeric Fahrenheit value into Celsius using C = (5/9) * (F - 32)
+        function convertFahrenheitToCelsius(fahrenheitValue) {
+            return (5 / 9) * (fahrenheitValue - 32);
+        }
+
+        // Purpose: Validate user input, execute the selected conversion, and update the DOM safely
+        function handleTemperatureConversion() {
+            // Retrieve references to DOM elements needed for input and output
+            const temperatureInputField = document.getElementById("temperatureInput");
+            const conversionSelectMenu = document.getElementById("conversionType");
+            const resultDisplayArea = document.getElementById("resultDisplay");
+
+            // Extract and trim raw text from the input box to prevent whitespace errors
+            const rawInputText = temperatureInputField.value.trim();
+
+            // Control Structure 1: Check for empty input or non-numeric strings before calculating
+            if (rawInputText === "" || isNaN(Number(rawInputText))) {
+                resultDisplayArea.textContent = "Error: Please enter a valid numeric temperature.";
+                resultDisplayArea.classList.add("error-message");
+                return; // Exit early so invalid data is never passed to math formulas
+            }
+
+            // Convert validated string into a floating-point number for arithmetic operations
+            const numericTemperature = parseFloat(rawInputText);
+            const selectedDirection = conversionSelectMenu.value;
+
+            // Remove any previous error styling before displaying valid output
+            resultDisplayArea.classList.remove("error-message");
+
+            // Control Structure 2: Branch execution based on the user's drop-down menu selection
+            if (selectedDirection === "CtoF") {
+                const convertedFahrenheit = convertCelsiusToFahrenheit(numericTemperature);
+                resultDisplayArea.textContent = `${numericTemperature} °C is ${convertedFahrenheit.toFixed(2)} °F`;
+            } else if (selectedDirection === "FtoC") {
+                const convertedCelsius = convertFahrenheitToCelsius(numericTemperature);
+                resultDisplayArea.textContent = `${numericTemperature} °F is ${convertedCelsius.toFixed(2)} °C`;
+            } else {
+                resultDisplayArea.textContent = "Error: Please select a valid conversion option.";
+                resultDisplayArea.classList.add("error-message");
+            }
+        }
+
+        // Purpose: Attach a 'click' event listener to the Convert button for dynamic interactivity
+        const convertButtonElement = document.getElementById("convertButton");
+        convertButtonElement.addEventListener("click", handleTemperatureConversion);
+
+        // Purpose: Allow users to press 'Enter' inside the input field for smoother usability
+        const inputElement = document.getElementById("temperatureInput");
+        inputElement.addEventListener("keypress", function (event) {
+            if (event.key === "Enter") {
+                handleTemperatureConversion();
+            }
+        });
+    </script>
+
+</body>
+</html>
