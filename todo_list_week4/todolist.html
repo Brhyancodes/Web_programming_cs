@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List Application - CS2205 Unit 5</title>
+    <style>
+        /* Reset default margins and establish clean typography */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        /* Center the application container on a subtle background */
+        body {
+            background-color: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            padding-top: 40px;
+            color: #222;
+        }
+
+        /* Main card wrapper matching the reference layout */
+        .todo-container {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 680px;
+            padding: 25px 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #111;
+        }
+
+        /* Flexbox layout for the text input and Add Task button */
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        #newTaskInput {
+            flex: 1;
+            padding: 10px 14px;
+            font-size: 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 5px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        #newTaskInput:focus {
+            border-color: #4caf50;
+        }
+
+        /* Green 'Add Task' button styling */
+        #addTaskButton {
+            background-color: #4caf50;
+            color: #ffffff;
+            border: none;
+            padding: 10px 18px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        #addTaskButton:hover {
+            background-color: #43a047;
+        }
+
+        /* Unordered list reset */
+        #taskList {
+            list-style-type: none;
+        }
+
+        /* Individual task item container */
+        .task-item {
+            margin-bottom: 14px;
+            padding-bottom: 6px;
+        }
+
+        /* Align checkbox and task label horizontally */
+        .task-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .task-checkbox {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: #0d6efd;
+        }
+
+        .task-text {
+            font-size: 16px;
+            color: #222;
+            transition: color 0.2s, text-decoration 0.2s;
+        }
+
+        /* Visual feedback when a task is marked complete */
+        .task-text.completed {
+            text-decoration: line-through;
+            color: #888888;
+        }
+
+        /* Action buttons container positioned directly below task text */
+        .task-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Red/Coral 'Edit' and 'Remove' buttons matching reference output */
+        .btn-action {
+            background-color: #f44336;
+            color: #ffffff;
+            border: none;
+            padding: 6px 14px;
+            font-size: 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-action:hover {
+            background-color: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="todo-container">
+        <h1>To-Do List</h1>
+
+        <!-- Input section for adding new tasks -->
+        <div class="input-group">
+            <input 
+                type="text" 
+                id="newTaskInput" 
+                placeholder="Enter new task" 
+                aria-label="Enter new task"
+            >
+            <button type="button" id="addTaskButton">Add Task</button>
+        </div>
+
+        <!-- Dynamic task list container where event delegation is attached -->
+        <ul id="taskList"></ul>
+    </main>
+
+    <script>
+        // Select core DOM elements once upon script initialization to minimize DOM lookups
+        const newTaskInput = document.getElementById('newTaskInput');
+        const addTaskButton = document.getElementById('addTaskButton');
+        const taskList = document.getElementById('taskList');
+
+        /**
+         * Purpose: Constructs a new list item (<li>) element with a checkbox, text span,
+         * Edit button, and Remove button, and appends it to the DOM.
+         * @param {string} taskDescription - The text content of the task.
+         * @param {boolean} isCompleted - Initial completion state of the task.
+         */
+        function createTaskElement(taskDescription, isCompleted = false) {
+            // Create parent list item
+            const listItem = document.createElement('li');
+            listItem.className = 'task-item';
+
+            // Create top row holding checkbox and task text
+            const taskRow = document.createElement('div');
+            taskRow.className = 'task-row';
+
+            const completionCheckbox = document.createElement('input');
+            completionCheckbox.type = 'checkbox';
+            completionCheckbox.className = 'task-checkbox';
+            completionCheckbox.checked = isCompleted;
+
+            const taskTextSpan = document.createElement('span');
+            taskTextSpan.className = 'task-text';
+            taskTextSpan.textContent = taskDescription;
+            if (isCompleted) {
+                taskTextSpan.classList.add('completed');
+            }
+
+            taskRow.appendChild(completionCheckbox);
+            taskRow.appendChild(taskTextSpan);
+
+            // Create bottom row holding Edit and Remove action buttons
+            const actionContainer = document.createElement('div');
+            actionContainer.className = 'task-actions';
+
+            const editButton = document.createElement('button');
+            editButton.type = 'button';
+            editButton.className = 'btn-action edit-btn';
+            editButton.textContent = 'Edit';
+
+            const removeButton = document.createElement('button');
+            removeButton.type = 'button';
+            removeButton.className = 'btn-action remove-btn';
+            removeButton.textContent = 'Remove';
+
+            actionContainer.appendChild(editButton);
+            actionContainer.appendChild(removeButton);
+
+            // Assemble the complete task item and insert into the unordered list
+            listItem.appendChild(taskRow);
+            listItem.appendChild(actionContainer);
+            taskList.appendChild(listItem);
+        }
+
+        /**
+         * Purpose: Validates user input and triggers creation of a new task item,
+         * then resets the input field to prepare for subsequent entries.
+         */
+        function handleAddTask() {
+            const trimmedTaskText = newTaskInput.value.trim();
+
+            // Prevent adding blank or whitespace-only tasks
+            if (trimmedTaskText === '') {
+                alert('Please enter a task before clicking Add Task.');
+                newTaskInput.focus();
+                return;
+            }
+
+            createTaskElement(trimmedTaskText);
+            newTaskInput.value = '';
+            newTaskInput.focus();
+        }
+
+        // Event listener for clicking the "Add Task" button
+        addTaskButton.addEventListener('click', handleAddTask);
+
+        // Allow pressing the "Enter" key inside the text box to submit a task
+        newTaskInput.addEventListener('keypress', function (event) {
+            if (event.key === 'Enter') {
+                handleAddTask();
+            }
+        });
+
+        /**
+         * Purpose: Implements Event Delegation on the parent <ul> (#taskList).
+         * Instead of attaching separate listeners to every dynamic button and checkbox,
+         * a single listener intercepts bubbled events and routes actions based on target class.
+         */
+        taskList.addEventListener('click', function (event) {
+            const clickedElement = event.target;
+            // Traverse up the DOM tree to locate the parent <li> of the interacted element
+            const parentTaskItem = clickedElement.closest('.task-item');
+
+            // Exit if the click occurred outside a valid task item
+            if (!parentTaskItem) return;
+
+            // 1. Handle Mark Complete / Incomplete via Checkbox
+            if (clickedElement.classList.contains('task-checkbox')) {
+                const taskTextSpan = parentTaskItem.querySelector('.task-text');
+                taskTextSpan.classList.toggle('completed', clickedElement.checked);
+            }
+
+            // 2. Handle Editing an Existing Task via browser prompt dialog
+            if (clickedElement.classList.contains('edit-btn')) {
+                const taskTextSpan = parentTaskItem.querySelector('.task-text');
+                const currentText = taskTextSpan.textContent;
+                
+                // Open native prompt dialog pre-populated with existing task text
+                const updatedText = prompt('Edit task:', currentText);
+
+                // Update the DOM only if the user clicked OK (not null) and entered non-empty text
+                if (updatedText !== null && updatedText.trim() !== '') {
+                    taskTextSpan.textContent = updatedText.trim();
+                }
+            }
+
+            // 3. Handle Removing a Task from the DOM
+            if (clickedElement.classList.contains('remove-btn')) {
+                parentTaskItem.remove();
+            }
+        });
+
+        // Pre-populate sample tasks matching the assignment reference screenshots
+        createTaskElement('Finish CS2205 programming assignment', true);
+        createTaskElement('Buy vegetables', false);
+    </script>
+</body>
+</html>
